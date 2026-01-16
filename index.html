@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1e293b">
+    <title>Calculadora de Números</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(to bottom right, #0f172a, #1e3a8a, #1e293b);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            color: white;
+        }
+        
+        .container {
+            max-width: 48rem;
+            width: 100%;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+        
+        h1 {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+        }
+        
+        .subtitle {
+            color: #bfdbfe;
+            font-size: 0.875rem;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            padding: 1rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 1rem;
+        }
+        
+        h2 {
+            font-size: 1rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 0.75rem;
+        }
+        
+        label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+        
+        .week-days {
+            display: flex;
+            gap: 0.25rem;
+            justify-content: center;
+            overflow-x: auto;
+            margin-bottom: 0.75rem;
+        }
+        
+        .week-btn {
+            padding: 0.375rem 0.5rem;
+            border-radius: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            background: rgba(255, 255, 255, 0.1);
+            color: #bfdbfe;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        
+        .week-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .week-btn.active {
+            background: #2563eb;
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transform: scale(1.05);
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        input {
+            padding: 0.5rem 0.75rem;
+            font-size: 1rem;
+            border-radius: 0.75rem;
+            border: 2px solid;
+            text-align: center;
+            width: 5rem;
+            font-weight: bold;
+            outline: none;
+        }
+        
+        input:focus {
+            border-color: #3b82f6;
+        }
+        
+        .btn {
+            padding: 0.5rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: bold;
+            font-size: 0.875rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-yellow {
+            background: linear-gradient(to right, #fbbf24, #d97706);
+            color: #111827;
+        }
+        
+        .btn-slate {
+            background: linear-gradient(to right, #64748b, #334155);
+            color: white;
+        }
+        
+        .btn-emerald {
+            background: linear-gradient(to right, #10b981, #047857);
+            color: white;
+        }
+        
+        .btn-cyan {
+            background: linear-gradient(to right, #06b6d4, #0e7490);
+            color: white;
+        }
+        
+        .btn-lime {
+            background: linear-gradient(to right, #84cc16, #65a30d);
+            color: white;
+        }
+        
+        .balls-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+        
+        .ball-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        
+        .ball {
+            width: 3rem;
+            height: 3rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.125rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+            background: transparent;
+            border: 1px solid;
+        }
+        
+        .ball:hover {
+            transform: scale(1.1);
+        }
+        
+        .ball-yellow {
+            border-color: #facc15;
+            color: #facc15;
+        }
+        
+        .ball-slate {
+            border-color: #94a3b8;
+            color: #94a3b8;
+        }
+        
+        .ball-emerald {
+            border-color: #34d399;
+            color: #34d399;
+        }
+        
+        .ball-cyan {
+            border-color: #22d3ee;
+            color: #22d3ee;
+        }
+        
+        .ball-lime {
+            border-color: #a3e635;
+            color: #a3e635;
+        }
+        
+        .fires {
+            font-size: 1rem;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.3s ease-out both;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        #resultsSection {
+            display: none;
+        }
+        
+        @media (min-width: 640px) {
+            h1 { font-size: 1.875rem; }
+            h2 { font-size: 1.125rem; }
+            .subtitle { font-size: 0.875rem; }
+            .week-btn { 
+                padding: 0.5rem 0.75rem;
+                font-size: 0.875rem;
+            }
+            input { width: 6rem; }
+            .btn { padding: 0.5rem 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Calculadora de Números</h1>
+            <p class="subtitle">Selecciona el día de la semana e ingresa el día del mes</p>
+        </div>
+
+        <!-- Números Probables -->
+        <div class="card">
+            <label>Día de la semana</label>
+            <div class="week-days">
+                <button class="week-btn" onclick="selectWeekDay('Lunes')">Lun</button>
+                <button class="week-btn" onclick="selectWeekDay('Martes')">Mar</button>
+                <button class="week-btn" onclick="selectWeekDay('Miércoles')">Mié</button>
+                <button class="week-btn" onclick="selectWeekDay('Jueves')">Jue</button>
+                <button class="week-btn" onclick="selectWeekDay('Viernes')">Vie</button>
+                <button class="week-btn" onclick="selectWeekDay('Sábado')">Sáb</button>
+                <button class="week-btn" onclick="selectWeekDay('Domingo')">Dom</button>
+            </div>
+
+            <div class="input-group">
+                <input type="number" id="dayInput" min="1" max="31" placeholder="Día" style="border-color: #93c5fd;" onkeypress="if(event.key==='Enter') calculate()">
+                <button class="btn btn-yellow" onclick="calculate()">Calcular</button>
+            </div>
+        </div>
+
+        <!-- Resultados -->
+        <div id="resultsSection" class="card">
+            <h2>Números Probables</h2>
+            <div id="resultsContainer" class="balls-container"></div>
+        </div>
+
+        <!-- Jaladera -->
+        <div class="card">
+            <h2>Jaladera</h2>
+            <div class="input-group">
+                <input type="number" id="jaladeraInput" min="0" max="100" placeholder="Número" style="border-color: #94a3b8;" onkeypress="if(event.key==='Enter') calculateJaladera()">
+                <button class="btn btn-slate" onclick="calculateJaladera()">Buscar</button>
+                <div id="jaladosContainer" class="balls-container"></div>
+            </div>
+        </div>
+
+        <!-- Andan Juntos -->
+        <div class="card">
+            <h2>Andan Juntos</h2>
+            <div class="input-group">
+                <input type="text" id="andanJuntosInput" maxlength="2" placeholder="Número" style="border-color: #34d399;" onkeypress="if(event.key==='Enter') calculateAndanJuntos()" oninput="this.value = this.value.replace(/\D/g, '')">
+                <button class="btn btn-emerald" onclick="calculateAndanJuntos()">Buscar</button>
+                <div id="hermanoContainer"></div>
+            </div>
+        </div>
+
+        <!-- Código 1 -->
+        <div class="card">
+            <h2>Código 1 (+33)</h2>
+            <div class="input-group">
+                <input type="text" id="codigo1Input" maxlength="2" placeholder="Número" style="border-color: #22d3ee;" onkeypress="if(event.key==='Enter') calculateCodigo1()" oninput="this.value = this.value.replace(/\D/g, '')">
+                <button class="btn btn-cyan" onclick="calculateCodigo1()">Calcular</button>
+                <div id="codigo1Container"></div>
+            </div>
+        </div>
+
+        <!-- Código 2 -->
+        <div class="card">
+            <h2>Código 2 (+36)</h2>
+            <div class="input-group">
+                <input type="text" id="codigo2Input" maxlength="2" placeholder="Número" style="border-color: #a3e635;" onkeypress="if(event.key==='Enter') calculateCodigo2()" oninput="this.value = this.value.replace(/\D/g, '')">
+                <button class="btn btn-lime" onclick="calculateCodigo2()">Calcular</button>
+                <div id="codigo2Container"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedWeekDay = '';
+        let currentResults = [];
+
+        const table = [
+            [1, 6, 0, 5],
+            [2, 7, 9, 4],
+            [3, 8, 8, 3],
+            [4, 9, 7, 2],
+            [5, 0, 6, 1]
+        ];
+
+        const jaladeraTable = [
+            [1, 26, 51, 76], [2, 27, 52, 77], [3, 28, 53, 78], [4, 29, 54, 79],
+            [5, 30, 55, 80], [6, 31, 56, 81], [7, 32, 57, 82], [8, 33, 58, 83],
+            [9, 34, 59, 84], [10, 35, 60, 85], [11, 36, 61, 86], [12, 37, 62, 87],
+            [13, 38, 63, 88], [14, 39, 64, 89], [15, 40, 65, 90], [16, 41, 66, 91],
+            [17, 42, 67, 92], [18, 43, 68, 93], [19, 44, 69, 94], [20, 45, 70, 95],
+            [21, 46, 71, 96], [22, 47, 72, 97], [23, 48, 73, 98], [24, 49, 74, 99],
+            [25, 50, 75, 100]
+        ];
+
+        const hermanosGemelos = {
+            '1': '6', '6': '1', '2': '7', '7': '2', '3': '8', '8': '3',
+            '4': '9', '9': '4', '5': '0', '0': '5'
+        };
+
+        const weekDayRules = {
+            'Lunes': { digits: ['8'], priority: [] },
+            'Martes': { digits: ['5', '6'], priority: ['56', '65'] },
+            'Miércoles': { digits: ['7', '4'], priority: ['74', '47'] },
+            'Jueves': { digits: ['3', '5', '8'], priority: ['35', '53', '38', '83', '58', '85'] },
+            'Viernes': { digits: ['0', '9'], priority: ['09', '90'] },
+            'Sábado': { digits: ['6', '9'], priority: ['69', '96'] },
+            'Domingo': { digits: ['2', '3'], priority: ['23', '32'] }
+        };
+
+        function selectWeekDay(day) {
+            selectedWeekDay = day;
+            document.querySelectorAll('.week-btn').forEach(btn => {
+                const btnText = btn.textContent;
+                const isSelected = btnText === day || 
+                    (day === 'Lunes' && btnText === 'Lun') ||
+                    (day === 'Martes' && btnText === 'Mar') ||
+                    (day === 'Miércoles' && btnText === 'Mié') ||
+                    (day === 'Jueves' && btnText === 'Jue') ||
+                    (day === 'Viernes' && btnText === 'Vie') ||
+                    (day === 'Sábado' && btnText === 'Sáb') ||
+                    (day === 'Domingo' && btnText === 'Dom');
+                
+                if (isSelected) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+
+        function getNumbersFromRow(row, digit) {
+            const numbers = new Set();
+            const [a, b, c, d] = row;
+            numbers.add(`${digit}${a}`);
+            numbers.add(`${a}${b}`);
+            numbers.add(`${c}${d}`);
+            numbers.add(`${b}${b}`);
+            numbers.add(`${c}${c}`);
+            numbers.add(`${d}${d}`);
+            numbers.add(`${digit}${c}`);
+            numbers.add(`${a}${c}`);
+            numbers.add(`${b}${c}`);
+            numbers.add(`${b}${d}`);
+            return Array.from(numbers);
+        }
+
+        function normalizeNumber(num) {
+            const reversed = num.split('').reverse().join('');
+            return num <= reversed ? num : reversed;
+        }
+
+        function evaluateFires(num, weekDay) {
+            if (!weekDay) return 0;
+            const rule = weekDayRules[weekDay];
+            const firstDigit = num[0];
+            const lastDigit = num[1];
+            if (rule.priority.includes(num)) return 2;
+            if (rule.digits.includes(firstDigit) || rule.digits.includes(lastDigit)) return 1;
+            return 0;
+        }
+
+        function calculate() {
+            const day = document.getElementById('dayInput').value;
+            if (!day || day < 1 || day > 31) {
+                alert('Por favor ingresa un día válido (1-31)');
+                return;
+            }
+
+            const digit = parseInt(day.toString().slice(-1));
+            const allNumbers = new Set();
+
+            table.forEach(row => {
+                if (row.includes(digit)) {
+                    const rowNumbers = getNumbersFromRow(row, digit);
+                    rowNumbers.forEach(num => allNumbers.add(num));
+                }
+            });
+
+            const numbersWithFires = new Map();
+            Array.from(allNumbers).forEach(num => {
+                const reversed = num.split('').reverse().join('');
+                const normalized = normalizeNumber(num);
+                const fires1 = evaluateFires(num, selectedWeekDay);
+                const fires2 = evaluateFires(reversed, selectedWeekDay);
+                const maxFires = Math.max(fires1, fires2);
+                const displayNum = fires1 >= fires2 ? num : reversed;
+
+                if (!numbersWithFires.has(normalized) || numbersWithFires.get(normalized).fires < maxFires) {
+                    numbersWithFires.set(normalized, { num: displayNum, fires: maxFires });
+                }
+            });
+
+            currentResults = Array.from(numbersWithFires.values()).sort((a, b) => a.num.localeCompare(b.num));
+            displayResults();
+        }
+
+        function displayResults() {
+            const container = document.getElementById('resultsContainer');
+            container.innerHTML = '';
+            document.getElementById('resultsSection').style.display = 'block';
+
+            currentResults.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'ball-wrapper fade-in';
+                div.style.animationDelay = `${index * 0.03}s`;
+                
+                const ball = document.createElement('div');
+                ball.className = 'ball ball-yellow';
+                ball.innerHTML = `${item.num}`;
+                
+                div.appendChild(ball);
+                
+                if (item.fires > 0) {
+                    const fires = document.createElement('div');
+                    fires.className = 'fires';
+                    fires.textContent = '🔥'.repeat(item.fires);
+                    div.appendChild(fires);
+                }
+                
+                container.appendChild(div);
+            });
+        }
+
+        function calculateJaladera() {
+            const num = parseInt(document.getElementById('jaladeraInput').value);
+            if (!num || num < 0 || num > 100) {
+                alert('Por favor ingresa un número válido (0-100)');
+                return;
+            }
+
+            for (let row of jaladeraTable) {
+                if (row.includes(num)) {
+                    const result = row.filter(n => n !== num);
+                    displayJalados(result);
+                    
+                    currentResults = currentResults.map(item => {
+                        const itemReversed = item.num.split('').reverse().join('');
+                        const matches = result.some(jalado => {
+                            const jaladoStr = jalado.toString().padStart(2, '0');
+                            return item.num === jaladoStr || itemReversed === jaladoStr;
+                        });
+                        
+                        if (matches) {
+                            return { ...item, fires: item.fires + 1 };
+                        }
+                        return item;
+                    });
+                    
+                    displayResults();
+                    return;
+                }
+            }
+            
+            alert('Número no encontrado en la tabla');
+        }
+
+        function displayJalados(jalados) {
+            const container = document.getElementById('jaladosContainer');
+            container.innerHTML = '';
+            
+            jalados.forEach((num, index) => {
+                const ball = document.createElement('div');
+                ball.className = 'ball ball-slate fade-in';
+                ball.style.animationDelay = `${index * 0.1}s`;
+                ball.innerHTML = `${num}`;
+                container.appendChild(ball);
+            });
+        }
+
+        function calculateAndanJuntos() {
+            const input = document.getElementById('andanJuntosInput').value;
+            if (!input || input.length !== 2) {
+                alert('Por favor ingresa un número de 2 dígitos');
+                return;
+            }
+
+            const digit1 = input[0];
+            const digit2 = input[1];
+            const hermano1 = hermanosGemelos[digit1];
+            const hermano2 = hermanosGemelos[digit2];
+            
+            if (hermano1 === undefined || hermano2 === undefined) {
+                alert('Número inválido');
+                return;
+            }
+            
+            const hermanoNum = `${hermano1}${hermano2}`;
+            displayHermano(hermanoNum);
+            
+            const hermanoReversed = hermanoNum.split('').reverse().join('');
+            currentResults = currentResults.map(item => {
+                if (item.num === hermanoNum || item.num === hermanoReversed) {
+                    return { ...item, fires: item.fires + 1 };
+                }
+                return item;
+            });
+            
+            displayResults();
+        }
+
+        function displayHermano(hermano) {
+            const container = document.getElementById('hermanoContainer');
+            container.innerHTML = '';
+            
+            const ball = document.createElement('div');
+            ball.className = 'ball ball-emerald fade-in';
+            ball.innerHTML = `${hermano}`;
+            container.appendChild(ball);
+        }
+
+        function calculateCodigo1() {
+            const input = document.getElementById('codigo1Input').value;
+            if (!input || input.length !== 2) {
+                alert('Por favor ingresa un número de 2 dígitos');
+                return;
+            }
+            
+            const digit1 = parseInt(input[0]);
+            const digit2 = parseInt(input[1]);
+            const result1 = (digit1 + 3) % 10;
+            const result2 = (digit2 + 3) % 10;
+            const result = `${result1}${result2}`;
+            
+            const container = document.getElementById('codigo1Container');
+            container.innerHTML = '';
+            
+            const ball = document.createElement('div');
+            ball.className = 'ball ball-cyan fade-in';
+            ball.innerHTML = `${result}`;
+            container.appendChild(ball);
+        }
+
+        function calculateCodigo2() {
+            const input = document.getElementById('codigo2Input').value;
+            if (!input || input.length !== 2) {
+                alert('Por favor ingresa un número de 2 dígitos');
+                return;
+            }
+            
+            const digit1 = parseInt(input[0]);
+            const digit2 = parseInt(input[1]);
+            const result1 = (digit1 + 3) % 10;
+            const result2 = (digit2 + 6) % 10;
+            const result = `${result1}${result2}`;
+            
+            const container = document.getElementById('codigo2Container');
+            container.innerHTML = '';
+            
+            const ball = document.createElement('div');
+            ball.className = 'ball ball-lime fade-in';
+            ball.innerHTML = `${result}`;
+            container.appendChild(ball);
+        }
+    </script>
+</body>
+</html>
