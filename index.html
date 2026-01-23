@@ -295,7 +295,7 @@
         <div class="card">
             <h2>Jaladera</h2>
             <div class="input-group">
-                <input type="number" id="jaladeraInput" min="0" max="100" placeholder="Número" style="border-color: #94a3b8;" onkeypress="if(event.key==='Enter') calculateJaladera()">
+                <input type="number" id="jaladeraInput" min="0" max="99" placeholder="Número" style="border-color: #94a3b8;" onkeypress="if(event.key==='Enter') calculateJaladera()">
                 <button class="btn btn-slate" onclick="calculateJaladera()">Buscar</button>
                 <div id="jaladosContainer" class="balls-container"></div>
             </div>
@@ -390,19 +390,28 @@
             });
         }
 
-        function getNumbersFromRow(row, digit) {
+        function getNumbersFromRow(row, leftDigit) {
             const numbers = new Set();
             const [a, b, c, d] = row;
-            numbers.add(`${digit}${a}`);
-            numbers.add(`${a}${b}`);
-            numbers.add(`${c}${d}`);
-            numbers.add(`${b}${b}`);
-            numbers.add(`${c}${c}`);
-            numbers.add(`${d}${d}`);
-            numbers.add(`${digit}${c}`);
-            numbers.add(`${a}${c}`);
-            numbers.add(`${b}${c}`);
-            numbers.add(`${b}${d}`);
+            
+            // Primera línea: leftDigit + primer dígito, primer dígito + segundo dígito
+            numbers.add(`${leftDigit}${a}`.padStart(2, '0'));
+            numbers.add(`${a}${b}`.padStart(2, '0'));
+            
+            // Segunda línea: tercer dígito + cuarto dígito
+            numbers.add(`${c}${d}`.padStart(2, '0'));
+            
+            // Tercera línea: repeticiones del 1°, 2° y 3° dígito de la fila
+            numbers.add(`${a}${a}`.padStart(2, '0'));
+            numbers.add(`${b}${b}`.padStart(2, '0'));
+            numbers.add(`${c}${c}`.padStart(2, '0'));
+            
+            // Combinaciones verticales
+            numbers.add(`${leftDigit}${c}`.padStart(2, '0'));
+            numbers.add(`${a}${c}`.padStart(2, '0'));
+            numbers.add(`${b}${c}`.padStart(2, '0'));
+            numbers.add(`${b}${d}`.padStart(2, '0'));
+            
             return Array.from(numbers);
         }
 
@@ -428,12 +437,16 @@
                 return;
             }
 
-            const digit = parseInt(day.toString().slice(-1));
+            // Convertir a string con padding
+            const dayStr = day.toString().padStart(2, '0');
+            const leftDigit = dayStr[0];  // Dígito izquierdo (el que agregamos)
+            const rightDigit = parseInt(dayStr[1]);  // Dígito derecho (para buscar fila)
+            
             const allNumbers = new Set();
 
             table.forEach(row => {
-                if (row.includes(digit)) {
-                    const rowNumbers = getNumbersFromRow(row, digit);
+                if (row.includes(rightDigit)) {
+                    const rowNumbers = getNumbersFromRow(row, leftDigit);
                     rowNumbers.forEach(num => allNumbers.add(num));
                 }
             });
