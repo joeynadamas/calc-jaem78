@@ -392,27 +392,54 @@
 
         function getNumbersFromRow(row, leftDigit) {
             const numbers = new Set();
-            const [a, b, c, d] = row;
             
-            // Primera línea: leftDigit + primer dígito, primer dígito + segundo dígito
-            numbers.add(`${leftDigit}${a}`.padStart(2, '0'));
-            numbers.add(`${a}${b}`.padStart(2, '0'));
+            // Construir la estructura completa con el leftDigit agregado
+            const fullRow = [leftDigit, ...row]; // [leftDigit, a, b, c, d]
             
-            // Segunda línea: tercer dígito + cuarto dígito
-            numbers.add(`${c}${d}`.padStart(2, '0'));
+            // Fila 1: primeros 3 dígitos
+            const row1 = [fullRow[0], fullRow[1], fullRow[2]]; // [leftDigit, a, b]
             
-            // Tercera línea: repeticiones del 1°, 2° y 3° dígito de la fila
-            numbers.add(`${a}${a}`.padStart(2, '0'));
-            numbers.add(`${b}${b}`.padStart(2, '0'));
-            numbers.add(`${c}${c}`.padStart(2, '0'));
+            // Fila 2: últimos 2 dígitos
+            const row2 = [fullRow[3], fullRow[4]]; // [c, d]
             
-            // Combinaciones verticales
-            numbers.add(`${leftDigit}${c}`.padStart(2, '0'));
-            numbers.add(`${a}${c}`.padStart(2, '0'));
-            numbers.add(`${b}${c}`.padStart(2, '0'));
-            numbers.add(`${b}${d}`.padStart(2, '0'));
+            // Fila 3: repeticiones del 1°, 2° y 3° dígito de la fila original
+            const row3 = [`${row[0]}${row[0]}`, `${row[1]}${row[1]}`, `${row[2]}${row[2]}`];
             
-            return Array.from(numbers);
+            // Combinaciones horizontales de Fila 1
+            for (let i = 0; i < row1.length; i++) {
+                for (let j = i + 1; j < row1.length; j++) {
+                    numbers.add(`${row1[i]}${row1[j]}`);
+                }
+            }
+            
+            // Combinaciones de Fila 2
+            numbers.add(`${row2[0]}${row2[1]}`);
+            
+            // Fila 3 (repeticiones)
+            row3.forEach(num => numbers.add(num));
+            
+            // Combinaciones entre Fila 1 y Fila 2
+            row1.forEach(d1 => {
+                row2.forEach(d2 => {
+                    numbers.add(`${d1}${d2}`);
+                });
+            });
+            
+            // Combinaciones entre Fila 1 y Fila 3
+            row1.forEach(d1 => {
+                row3.forEach(d3 => {
+                    numbers.add(`${d1}${d3[0]}`); // Usar solo un dígito de la repetición
+                });
+            });
+            
+            // Combinaciones entre Fila 2 y Fila 3
+            row2.forEach(d2 => {
+                row3.forEach(d3 => {
+                    numbers.add(`${d2}${d3[0]}`);
+                });
+            });
+            
+            return Array.from(numbers).map(n => n.padStart(2, '0'));
         }
 
         function normalizeNumber(num) {
